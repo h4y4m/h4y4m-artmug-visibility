@@ -431,10 +431,11 @@ section{margin-top:0}
 .st::after{display:block;content:'';position:absolute;left:0;bottom:-2px;width:60px;height:2px;background:var(--brand)}
 .st+*{margin-top:26px}
 @media(max-width:768px){.st{margin-top:44px}}
-/* Identical carousel chevrons, horizontally mirrored */
-.car-arrow{display:grid;place-items:center;top:50%;padding:0;line-height:1;transform:translateY(-50%);width:44px;height:44px}
-.car-chevron{display:block;width:12px;height:12px;border-right:3px solid currentColor;border-top:3px solid currentColor;transform:translateX(-2px) rotate(45deg);border-radius:1px}
-.car-arrow.prev .car-chevron{transform:translateX(2px) rotate(225deg)}
+/* Both arrows share exactly the same SVG path, box and optical center. */
+.car-arrow{display:grid;place-items:center;top:50%;width:44px;height:44px;padding:0;transform:translateY(-50%);line-height:1}
+.car-icon{display:block;width:22px;height:22px;overflow:visible;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.car-arrow.prev .car-icon{transform:rotate(180deg)}
+.car-arrow.next .car-icon{transform:none}
 @media(max-width:480px){.car-arrow{width:38px;height:38px}}
 </style>
 <!-- Cloudflare Web Analytics -->
@@ -469,8 +470,8 @@ section{margin-top:0}
     <div class="car" id="car" tabindex="0" aria-label="포트폴리오 영상 캐러셀">
       <div class="car-frame">
         <div class="car-track" id="carTrack"></div>
-        <button class="car-arrow prev" id="carPrev" aria-label="이전 슬라이드"><span class="car-chevron" aria-hidden="true"></span></button>
-        <button class="car-arrow next" id="carNext" aria-label="다음 슬라이드"><span class="car-chevron" aria-hidden="true"></span></button>
+        <button type="button" class="car-arrow prev" id="carPrev" aria-label="이전 슬라이드"><svg class="car-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button type="button" class="car-arrow next" id="carNext" aria-label="다음 슬라이드"><svg class="car-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
       <div class="car-tray" id="carTray"></div>
     </div>
