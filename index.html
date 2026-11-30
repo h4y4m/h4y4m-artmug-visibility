@@ -399,6 +399,26 @@ section{margin-top:0}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
+
+.st{border-bottom:0;padding-bottom:0;margin-top:56px;line-height:1.3}.st::after{display:none}.st+*{margin-top:22px}.fold-content{padding-top:0}
+@media(max-width:768px){.st{margin-top:42px}}
+.car-arrow{top:50%;width:44px;height:44px;padding:0;line-height:1;transform:translateY(-50%);font-family:Arial,sans-serif}
+.car-tray{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.car-thumb{width:100%;height:auto;aspect-ratio:16/9;border-radius:10px;transition:border-color .15s}
+.car-thumb:hover,.car-thumb.active{transform:none}.car-thumb:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+@media(max-width:480px){.car-tray{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.car-arrow{width:38px;height:38px}}
+.feat,.collab{transition:none}.feat--warn{border-left-color:var(--brand)}
+.feat:hover,.collab:hover{transform:none;box-shadow:0 4px 12px rgba(0,0,0,.03)}
+.slot-card:not(.is-full) .slot-seg:hover{transform:none}
+.feat h4{font-size:19px}.feat-media figcaption{font-size:15px;font-weight:700;line-height:1.5;margin-top:9px}
+.feat-media img{cursor:zoom-in}.feat-media img:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+.price-main{font-size:27px;font-weight:800}.form-card .field>label,.chip-label{font-size:15px}
+.date-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.date-fields select{min-width:0;cursor:pointer}
+@media(max-width:480px){.date-fields{gap:6px}.date-fields select{padding:11px 5px;font-size:14px}}
+.gif-dialog{border:0;border-radius:16px;padding:16px;max-width:min(94vw,920px);max-height:92vh;margin:auto;background:#fff;box-shadow:0 20px 80px rgba(0,0,0,.35)}
+.gif-dialog::backdrop{background:rgba(5,15,30,.78)}.gif-dialog img{display:block;max-width:100%;max-height:calc(92vh - 88px);width:auto;height:auto;object-fit:contain;margin:auto}
+.gif-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:10px}.gif-dialog-title{font-size:16px;font-weight:800}
+.gif-dialog-close{min-width:40px;min-height:40px;border:1px solid var(--line-strong);border-radius:50%;background:#fff;font-size:23px;cursor:pointer}
 </style>
 <!-- Cloudflare Web Analytics -->
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"111b8e81bceb47b99040e06a85bdfe6e"}'></script>
@@ -543,23 +563,19 @@ section{margin-top:0}
 
   <!-- ━━ 6. 협업 작가: 기본 접힘 ━━ -->
   <section aria-labelledby="sec-collab">
-    <details class="section-fold" open>
-      <summary class="st" id="sec-collab">6. 협업 작가 <span class="fold-chevron" aria-hidden="true"></span></summary>
+    <h2 class="st" id="sec-collab">6. 협업 작가</h2>
       <div class="fold-content">
         <h3 class="collab-cap">일러스트 협업</h3>
         <div class="collab-grid" id="collabIllust"></div>
         <h3 class="collab-cap">디자인 협업</h3>
         <div class="collab-grid" id="collabDesign"></div>
       </div>
-    </details>
   </section>
 
   <!-- ━━ 7. 주의사항: 기본 접힘 ━━ -->
   <section aria-labelledby="sec-notice">
-    <details class="section-fold" open>
-      <summary class="st" id="sec-notice">7. 주의사항 <span class="fold-chevron" aria-hidden="true"></span></summary>
+    <h2 class="st" id="sec-notice">7. 주의사항</h2>
       <div class="fold-content"><ul class="notice-ul" id="noticeList"></ul></div>
-    </details>
   </section>
 
   <!-- ━━ 8. 신청 양식 · notice-block + eo-field·am-chip-group + am-form-preview ━━ -->
@@ -600,8 +616,8 @@ section{margin-top:0}
       </div>
 
       <div class="field">
-        <label for="fDate">데뷔 일정 <span class="chip-req opt">선택</span></label>
-        <input type="date" class="eo-input" id="fDate" data-form="데뷔 일정">
+        <label for="fYear">데뷔 일정 <span class="chip-req opt">선택</span></label>
+        <div class="date-fields" role="group" aria-label="데뷔 일정"><select id="fYear" class="eo-input" aria-label="데뷔 연도"><option value="">연도 선택</option></select><select id="fMonth" class="eo-input" aria-label="데뷔 월"><option value="">월 선택</option></select><select id="fDay" class="eo-input" aria-label="데뷔 일"><option value="">일 선택</option></select></div>
       </div>
 
       <div class="field">
@@ -622,7 +638,7 @@ section{margin-top:0}
 </div>
 
 
-<script>
+<dialog class="gif-dialog" id="gifDialog" aria-label="리깅 GIF 확대 보기"><div class="gif-dialog-head"><strong class="gif-dialog-title" id="gifDialogTitle">리깅 디테일</strong><button type="button" class="gif-dialog-close" id="gifDialogClose" aria-label="닫기">×</button></div><img id="gifDialogImage" alt=""></dialog><script>
 (function(){
 'use strict';
 
@@ -712,6 +728,16 @@ car.addEventListener('keydown',function(e){
 });
 
 
+(function(){
+ var dia=document.getElementById('gifDialog'),full=document.getElementById('gifDialogImage'),title=document.getElementById('gifDialogTitle');
+ document.querySelectorAll('.feat-media img').forEach(function(img){
+  img.tabIndex=0;img.setAttribute('role','button');img.setAttribute('aria-label',(img.alt||'리깅 GIF')+' 크게 보기');
+  function open(){full.src=img.currentSrc||img.src;full.alt=img.alt;var cap=img.closest('figure').querySelector('figcaption');title.textContent=cap?cap.textContent:img.alt;if(dia.showModal)dia.showModal();}
+  img.addEventListener('click',open);img.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+ });
+ document.getElementById('gifDialogClose').addEventListener('click',function(){dia.close();});
+ dia.addEventListener('click',function(e){if(e.target===dia)dia.close();});
+})();
 /* ═══ 5. 판매 모델 — 자료가 생기면 models 배열만 수정 ═══ */
 var models=[
   {name:'모델 01',price:'1,500,000원',status:'리깅 준비중',thumbnail:'artmug-assets/model01-thumb.png',fullImage:'artmug-assets/model01-full.png',video:''},
@@ -914,7 +940,7 @@ var FIELDS=[
   }],
   ['그 외 추가 옵션',function(){return document.getElementById('fEtcOpt').value.trim();}],
   ['일러스트레이터',function(){return document.getElementById('fIllust').value.trim();}],
-  ['데뷔 일정',function(){return document.getElementById('fDate').value;}],
+  ['데뷔 일정',function(){var y=document.getElementById('fYear').value,m=document.getElementById('fMonth').value,d=document.getElementById('fDay').value;return y&&m&&d?y+'-'+m.padStart(2,'0')+'-'+d.padStart(2,'0'):'';}],
   ['기타',function(){return document.getElementById('fMemo').value.trim();}]
 ];
 var prevBody=document.getElementById('prevBody');
@@ -923,11 +949,19 @@ function buildPreview(){
     return '▸ '+f[0]+' : '+(f[1]()||'(미입력)');
   }).join('\n');
 }
-['fName','fEtcOpt','fIllust','fDate','fMemo'].forEach(function(id){
+['fName','fEtcOpt','fIllust','fMemo'].forEach(function(id){
   document.getElementById(id).addEventListener('input',buildPreview);
 });
 buildPreview();
 
+(function(){
+  var y=document.getElementById('fYear'),m=document.getElementById('fMonth'),d=document.getElementById('fDay');
+  var year=Number(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',year:'numeric'}).format(new Date()));
+  for(var i=year;i<=year+15;i++)y.add(new Option(i+'년',String(i)));
+  for(var j=1;j<=12;j++)m.add(new Option(j+'월',String(j)));
+  function update(){var old=d.value;d.length=1;if(y.value&&m.value){var max=new Date(Number(y.value),Number(m.value),0).getDate();for(var k=1;k<=max;k++)d.add(new Option(k+'일',String(k)));if(old&&Number(old)<=max)d.value=old;}buildPreview();}
+  y.addEventListener('change',update);m.addEventListener('change',update);d.addEventListener('change',buildPreview);
+})();
 var copyBtn=document.getElementById('copyBtn');
 function copyFallback(text){
   var ta=document.createElement('textarea');
