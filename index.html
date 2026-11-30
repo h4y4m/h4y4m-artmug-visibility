@@ -419,6 +419,12 @@ section{margin-top:0}
 .gif-dialog::backdrop{background:rgba(5,15,30,.78)}.gif-dialog img{display:block;max-width:100%;max-height:calc(92vh - 88px);width:auto;height:auto;object-fit:contain;margin:auto}
 .gif-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:10px}.gif-dialog-title{font-size:16px;font-weight:800}
 .gif-dialog-close{min-width:40px;min-height:40px;border:1px solid var(--line-strong);border-radius:50%;background:#fff;font-size:23px;cursor:pointer}
+
+.calendar-field{position:relative;max-width:420px}.calendar-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;text-align:left;background:#fff;cursor:pointer}.calendar-trigger span:last-child{font-size:24px;color:var(--brand)}
+.calendar-popup{position:absolute;top:calc(100% + 8px);left:0;z-index:40;background:#fff;border:1px solid var(--line-strong);border-radius:14px;padding:14px;width:min(100%,360px);box-shadow:0 12px 35px rgba(0,30,70,.17)}.calendar-popup[hidden]{display:none}
+.calendar-head{display:flex;gap:5px;align-items:center;justify-content:space-between;margin-bottom:12px}.calendar-head select{min-width:0;padding:7px 3px;font:inherit;font-weight:700;border:1px solid var(--line-strong);border-radius:7px;background:#fff}.calendar-head button{width:34px;height:34px;flex:none;border:1px solid var(--line-strong);border-radius:7px;background:#fff;color:var(--brand);font-size:23px;cursor:pointer}
+.calendar-week,.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}.calendar-week{font-size:13px;color:var(--text-sub);margin-bottom:6px}.calendar-day{aspect-ratio:1;border:0;border-radius:7px;background:#fff;font-size:14px;color:var(--text-body);cursor:pointer}.calendar-day:hover{background:var(--brand-tint)}.calendar-day.today{box-shadow:inset 0 0 0 1px var(--brand)}.calendar-day.selected{background:var(--brand);color:#fff}.calendar-actions{display:flex;justify-content:space-between;margin-top:12px;border-top:1px solid var(--line-soft);padding-top:9px}.calendar-actions button{border:0;background:none;color:var(--brand);font:inherit;font-weight:700;padding:6px;cursor:pointer}.calendar-popup button:focus-visible,.calendar-popup select:focus-visible,.calendar-trigger:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+@media(max-width:480px){.calendar-field{max-width:100%}.calendar-popup{width:100%;padding:10px}}
 </style>
 <!-- Cloudflare Web Analytics -->
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"111b8e81bceb47b99040e06a85bdfe6e"}'></script>
@@ -616,8 +622,8 @@ section{margin-top:0}
       </div>
 
       <div class="field">
-        <label for="fYear">데뷔 일정 <span class="chip-req opt">선택</span></label>
-        <div class="date-fields" role="group" aria-label="데뷔 일정"><select id="fYear" class="eo-input" aria-label="데뷔 연도"><option value="">연도 선택</option></select><select id="fMonth" class="eo-input" aria-label="데뷔 월"><option value="">월 선택</option></select><select id="fDay" class="eo-input" aria-label="데뷔 일"><option value="">일 선택</option></select></div>
+        <label for="dateTrigger">데뷔 일정 <span class="chip-req opt">선택</span></label>
+        <div class="calendar-field" id="debutCalendar"><button type="button" class="eo-input calendar-trigger" id="dateTrigger" aria-expanded="false" aria-haspopup="dialog" aria-controls="calendarPopup"><span id="dateText">날짜 선택</span><span aria-hidden="true">▦</span></button><input id="fDate" type="hidden" value=""><div id="calendarPopup" class="calendar-popup" role="dialog" aria-label="데뷔 날짜 달력" hidden><div class="calendar-head"><button type="button" id="calPrev" aria-label="이전 달">‹</button><select id="calYear" aria-label="연도"></select><select id="calMonth" aria-label="월"></select><button type="button" id="calNext" aria-label="다음 달">›</button></div><div class="calendar-week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div class="calendar-grid" id="calDays"></div><div class="calendar-actions"><button type="button" id="calToday">오늘</button><button type="button" id="calClear">지우기</button></div></div></div>
       </div>
 
       <div class="field">
@@ -940,7 +946,7 @@ var FIELDS=[
   }],
   ['그 외 추가 옵션',function(){return document.getElementById('fEtcOpt').value.trim();}],
   ['일러스트레이터',function(){return document.getElementById('fIllust').value.trim();}],
-  ['데뷔 일정',function(){var y=document.getElementById('fYear').value,m=document.getElementById('fMonth').value,d=document.getElementById('fDay').value;return y&&m&&d?y+'-'+m.padStart(2,'0')+'-'+d.padStart(2,'0'):'';}],
+  ['데뷔 일정',function(){return document.getElementById('fDate').value;}],
   ['기타',function(){return document.getElementById('fMemo').value.trim();}]
 ];
 var prevBody=document.getElementById('prevBody');
@@ -955,12 +961,39 @@ function buildPreview(){
 buildPreview();
 
 (function(){
-  var y=document.getElementById('fYear'),m=document.getElementById('fMonth'),d=document.getElementById('fDay');
-  var year=Number(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',year:'numeric'}).format(new Date()));
-  for(var i=year;i<=year+15;i++)y.add(new Option(i+'년',String(i)));
-  for(var j=1;j<=12;j++)m.add(new Option(j+'월',String(j)));
-  function update(){var old=d.value;d.length=1;if(y.value&&m.value){var max=new Date(Number(y.value),Number(m.value),0).getDate();for(var k=1;k<=max;k++)d.add(new Option(k+'일',String(k)));if(old&&Number(old)<=max)d.value=old;}buildPreview();}
-  y.addEventListener('change',update);m.addEventListener('change',update);d.addEventListener('change',buildPreview);
+ var root=document.getElementById('debutCalendar'),button=document.getElementById('dateTrigger'),popup=document.getElementById('calendarPopup'),value=document.getElementById('fDate'),label=document.getElementById('dateText'),years=document.getElementById('calYear'),months=document.getElementById('calMonth'),grid=document.getElementById('calDays');
+ var parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());
+ function get(k){return Number(parts.find(function(p){return p.type===k;}).value);}
+ var ty=get('year'),tm=get('month'),td=get('day'),y=ty,m=tm;
+ for(var i=ty-1;i<=ty+20;i++)years.add(new Option(i+'년',String(i)));
+ for(var j=1;j<=12;j++)months.add(new Option(j+'월',String(j)));
+ function pad(n){return String(n).padStart(2,'0');}
+ function close(){popup.hidden=true;button.setAttribute('aria-expanded','false');}
+ function setDate(d){value.value=y+'-'+pad(m)+'-'+pad(d);label.textContent=y+'년 '+m+'월 '+d+'일';buildPreview();close();button.focus();}
+ function render(){
+   years.value=String(y);months.value=String(m);grid.replaceChildren();
+   var offset=new Date(y,m-1,1).getDay(),days=new Date(y,m,0).getDate();
+   for(var i=0;i<offset;i++)grid.appendChild(document.createElement('span'));
+   for(var d=1;d<=days;d++){
+     var b=document.createElement('button');b.type='button';b.className='calendar-day';b.textContent=String(d);
+     b.setAttribute('aria-label',y+'년 '+m+'월 '+d+'일');
+     if(value.value===y+'-'+pad(m)+'-'+pad(d)){b.classList.add('selected');b.setAttribute('aria-pressed','true');}
+     if(y===ty&&m===tm&&d===td)b.classList.add('today');
+     (function(day){b.addEventListener('click',function(){setDate(day);});})(d);
+     grid.appendChild(b);
+   }
+ }
+ function shift(n){var next=new Date(y,m-1+n,1);if(next.getFullYear()<ty-1||next.getFullYear()>ty+20)return;y=next.getFullYear();m=next.getMonth()+1;render();}
+ button.addEventListener('click',function(){var open=popup.hidden;popup.hidden=!open;button.setAttribute('aria-expanded',String(open));if(open){render();years.focus();}});
+ document.getElementById('calPrev').addEventListener('click',function(){shift(-1);});
+ document.getElementById('calNext').addEventListener('click',function(){shift(1);});
+ years.addEventListener('change',function(){y=Number(years.value);render();});
+ months.addEventListener('change',function(){m=Number(months.value);render();});
+ document.getElementById('calToday').addEventListener('click',function(){y=ty;m=tm;setDate(td);});
+ document.getElementById('calClear').addEventListener('click',function(){value.value='';label.textContent='날짜 선택';buildPreview();close();button.focus();});
+ document.addEventListener('pointerdown',function(e){if(!root.contains(e.target)&&!popup.hidden)close();});
+ root.addEventListener('keydown',function(e){if(e.key==='Escape'&&!popup.hidden){e.preventDefault();close();button.focus();}});
+ render();
 })();
 var copyBtn=document.getElementById('copyBtn');
 function copyFallback(text){
