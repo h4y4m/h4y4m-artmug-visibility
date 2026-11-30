@@ -192,23 +192,19 @@ section{margin-top:0}
 
 /* ── notice-block@checklist (기본 포함 옵션) ── */
 .chk{
-  background:#fff;border:1px solid var(--line);border-left:3px solid #1c7ed6;
+  background:#fff;border:1px solid var(--line);
   border-radius:6px;padding:20px 24px;margin-top:14px;
 }
 .chk-title{
   font-size:15px;font-weight:800;color:var(--text-title);
   padding-bottom:11px;border-bottom:1px solid var(--line-soft);margin-bottom:13px;
 }
-.chk ul{list-style:none;display:flex;flex-direction:column;gap:9px}
-.chk li{display:flex;align-items:flex-start;gap:11px;font-size:14.5px;color:#333;line-height:1.65}
-.chk-box{
-  flex:0 0 18px;width:18px;height:18px;border-radius:5px;border:1.5px solid #1c7ed6;
-  position:relative;margin-top:3px;
+/* Included features are informational, not selectable checkboxes. */
+.chk ul{
+  list-style:none;display:flex;flex-direction:column;gap:9px;
+  border-left:2px solid #3489d5;padding-left:17px;
 }
-.chk-box::after{
-  content:'';position:absolute;left:5px;top:2px;width:4px;height:8px;
-  border:solid #1c7ed6;border-width:0 2px 2px 0;transform:rotate(43deg);
-}
+.chk li{font-size:14.5px;color:#333;line-height:1.65}
 
 /* ── Additional options: four compact cards ── */
 .addon-heading{font-size:16px;font-weight:800;color:var(--text-title);margin:26px 0 14px}
@@ -523,14 +519,14 @@ section{margin-top:0}
     <div class="chk">
       <div class="chk-title">기본 포함 옵션</div>
       <ul>
-        <li><i class="chk-box"></i><span>머리 XYZ</span></li>
-        <li><i class="chk-box"></i><span>몸 XYZ + 추가 표현</span></li>
-        <li><i class="chk-box"></i><span>눈동자 XY + 입체감 표현</span></li>
-        <li><i class="chk-box"></i><span>눈 깜빡임, 미소, 놀란 눈, 화난 눈, 슬픈 눈 (추가 표정과 별도)</span></li>
-        <li><i class="chk-box"></i><span>눈썹 위아래 + 변형 + 각도</span></li>
-        <li><i class="chk-box"></i><span>입 여닫기 + 변형 12점</span></li>
-        <li><i class="chk-box"></i><span>머리카락, 의상, 눈동자 세부 물리연산</span></li>
-        <li><i class="chk-box"></i><span>추가 표정 2종</span></li>
+        <li><span>머리 XYZ</span></li>
+        <li><span>몸 XYZ + 추가 표현</span></li>
+        <li><span>눈동자 XY + 입체감 표현</span></li>
+        <li><span>눈 깜빡임, 미소, 놀란 눈, 화난 눈, 슬픈 눈 (추가 표정과 별도)</span></li>
+        <li><span>눈썹 위아래 + 변형 + 각도</span></li>
+        <li><span>입 여닫기 + 변형 12점</span></li>
+        <li><span>머리카락, 의상, 눈동자 세부 물리연산</span></li>
+        <li><span>추가 표정 2종</span></li>
       </ul>
     </div>
 
