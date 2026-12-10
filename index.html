@@ -670,7 +670,7 @@ var SLOT_STATUS={
  '2026-01':true,'2026-02':true,'2026-03':true,'2026-04':true,
  '2026-05':true,'2026-06':true,'2026-07':true,'2026-08':true,
  '2026-09':true,'2026-10':false,'2026-11':true,'2026-12':true,
- '2027-01':false,'2027-02':false
+ '2027-01':true,'2027-02':false
 };
 var slotGrid=document.getElementById('slotGrid');
 function renderSlots(){
@@ -682,7 +682,7 @@ function renderSlots(){
   var date=new Date(Date.UTC(year,month+i,1));
   var y=date.getUTCFullYear(),m=date.getUTCMonth()+1;
   var key=y+'-'+String(m).padStart(2,'0');
-  var status=y>=2027?false:(Object.prototype.hasOwnProperty.call(SLOT_STATUS,key)?SLOT_STATUS[key]:null);
+  var status=Object.prototype.hasOwnProperty.call(SLOT_STATUS,key)?SLOT_STATUS[key]:(y>=2027?false:null);
   var state=status===true?'예약마감':status===false?'예약가능':'일정 문의';
   cards.push('<div class="slot-card'+(status===true?' is-full':status===null?' is-unset':'')+'">'
    +'<div class="slot-head"><span class="slot-month">'+y+'년 '+m+'월</span>'
